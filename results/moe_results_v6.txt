@@ -1,0 +1,448 @@
+==========================================
+Job started on dgxanode03
+Time: Mon Apr 27 07:18:57 PM IST 2026
+==========================================
+====================================================================================================
+GNN v6 FIXED: MIXTURE-OF-EXPERTS GNN (MoE-GNN)
+  [E1] Soft gating network: pi(v) = softmax(W_g * x_v)
+  [E2] Per-stratum expert SAGEConv: h_v^s = SAGEConv_s(x_v, A^s)
+  [E3] Mixture output: y_v = sum_s pi_s(v) * sigma(W_s * h_v^s)
+  [E4] Stratum-homogeneous graph construction
+  Strata: S1(gest<28), S2(28-36), S3(>=37)  |  Device: cuda
+  FIXES: n_jobs=1, no follow_batch, thread caps, fast risk check
+====================================================================================================
+
+Configuration:
+  data_path: /home/saif/jaiditya/data/combined_cohorts.csv
+  batch_size: 16
+  learning_rate: 0.001
+  max_epochs: 50
+  early_stopping_patience: 8
+  min_recall: 0.5
+  hidden_dim: 128
+  num_sage_layers: 2
+  dropout: 0.2
+  sample_size_train: 50000
+  sample_size_val_test: 20000
+  max_subgraphs_train: 10000
+  max_subgraphs_val_test: 10000
+  subgraph_size: 64
+  k_neighbors: 20
+  device: cuda
+  random_seed: 42
+  strata_boundaries: [28, 37]
+  n_experts: 3
+  alpha_knn: 0.6
+  beta_risk: 0.4
+  focal_gamma: 1.0
+  focal_alpha: 0.65
+  load_balance_lambda: 0.01
+
+Loading data from /home/saif/jaiditya/data/combined_cohorts.csv...
+  26,340,368 records  |  Deaths: 145,477 (0.5523%)
+  Cohorts: [2016, 2017, 2018, 2019, 2020, 2021, 2022]
+
+====================================================================================================
+FOLD 1/7  --  Test: 2016
+====================================================================================================
+  Train:[2017, 2018, 2019, 2020, 2021]  Val:2022  Test:2016
+  [E4] Building stratum-homogeneous train subgraphs...
+  Building from 18,664,814 births...
+    Stratum 0: 14,908 births, 7,583 deaths (50.87%)
+    Stratum 1: 2,820 births, 2,267 deaths (80.39%)
+    Stratum 2: 32,272 births, 15,150 deaths (46.94%)
+    sigma=0.2696
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Val subgraphs...
+  Building from 3,696,363 births...
+    Stratum 0: 5,713 births, 2,845 deaths (49.80%)
+    Stratum 1: 1,123 births, 906 deaths (80.68%)
+    Stratum 2: 13,164 births, 6,249 deaths (47.47%)
+    sigma=0.3576
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Test subgraphs...
+  Building from 3,979,191 births...
+    Stratum 0: 6,318 births, 3,093 deaths (48.96%)
+    Stratum 1: 1,180 births, 968 deaths (82.03%)
+    Stratum 2: 12,502 births, 5,939 deaths (47.50%)
+    sigma=0.3574
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+    MoE-GNN params: 139,142  (3 experts x SAGEConv)
+  Training [E1+E2+E3] MoE-GNN...
+    Ep 001  Loss=0.1420  F1=0.6995  AUC=0.7451  Brier=0.2199  ECE=0.1084
+    Ep 002  Loss=0.1376  F1=0.7043  AUC=0.7521  Brier=0.2182  ECE=0.1076
+    Ep 004  Loss=0.1359  F1=0.7083  AUC=0.7544  Brier=0.2168  ECE=0.1075
+    Ep 006  Loss=0.1349  F1=0.7046  AUC=0.7527  Brier=0.2164  ECE=0.1005
+    Ep 008  Loss=0.1342  F1=0.7086  AUC=0.7564  Brier=0.2144  ECE=0.1009
+    Ep 010  Loss=0.1330  F1=0.7114  AUC=0.7565  Brier=0.2128  ECE=0.0939
+    Ep 012  Loss=0.1325  F1=0.7095  AUC=0.7570  Brier=0.2135  ECE=0.0977
+    Ep 014  Loss=0.1321  F1=0.7084  AUC=0.7575  Brier=0.2121  ECE=0.0941
+    Ep 016  Loss=0.1315  F1=0.7104  AUC=0.7569  Brier=0.2112  ECE=0.0897
+    Ep 018  Loss=0.1312  F1=0.7128  AUC=0.7569  Brier=0.2113  ECE=0.0926
+    Ep 020  Loss=0.1310  F1=0.7124  AUC=0.7570  Brier=0.2110  ECE=0.0892
+    Ep 022  Loss=0.1307  F1=0.7103  AUC=0.7568  Brier=0.2123  ECE=0.0910
+    Ep 024  Loss=0.1304  F1=0.7120  AUC=0.7566  Brier=0.2109  ECE=0.0878
+    Ep 026  Loss=0.1302  F1=0.7095  AUC=0.7555  Brier=0.2120  ECE=0.0910
+    Early stop at epoch 26
+    Threshold: 0.500
+
+  FOLD 1 RESULTS:
+    recall        : 0.7998  delta_base=-0.0288  delta_v5=-0.0319
+    precision     : 0.6267  delta_base=+0.0092  delta_v5=+0.0018
+    f1            : 0.7028  delta_base=-0.0045  delta_v5=-0.0104
+    auc           : 0.7536  delta_base=+0.0012  delta_v5=-0.0095
+    brier_score   : 0.2096
+    ece           : 0.0867
+    CM: TN=2618, FP=2382, FN=1001, TP=3999
+
+====================================================================================================
+FOLD 2/7  --  Test: 2017
+====================================================================================================
+  Train:[2016, 2018, 2019, 2020, 2021]  Val:2022  Test:2017
+  [E4] Building stratum-homogeneous train subgraphs...
+  Building from 18,821,081 births...
+    Stratum 0: 15,023 births, 7,561 deaths (50.33%)
+    Stratum 1: 2,827 births, 2,255 deaths (79.77%)
+    Stratum 2: 32,150 births, 15,184 deaths (47.23%)
+    sigma=0.2706
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Val subgraphs...
+  Building from 3,696,363 births...
+    Stratum 0: 5,713 births, 2,845 deaths (49.80%)
+    Stratum 1: 1,123 births, 906 deaths (80.68%)
+    Stratum 2: 13,164 births, 6,249 deaths (47.47%)
+    sigma=0.3576
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Test subgraphs...
+  Building from 3,822,924 births...
+    Stratum 0: 6,209 births, 3,081 deaths (49.62%)
+    Stratum 1: 1,127 births, 885 deaths (78.53%)
+    Stratum 2: 12,664 births, 6,034 deaths (47.65%)
+    sigma=0.3613
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+    MoE-GNN params: 139,142  (3 experts x SAGEConv)
+  Training [E1+E2+E3] MoE-GNN...
+    Ep 001  Loss=0.1407  F1=0.7109  AUC=0.7544  Brier=0.2128  ECE=0.0872
+    Ep 002  Loss=0.1366  F1=0.7135  AUC=0.7559  Brier=0.2140  ECE=0.0926
+    Ep 004  Loss=0.1348  F1=0.7130  AUC=0.7584  Brier=0.2118  ECE=0.0915
+    Ep 006  Loss=0.1338  F1=0.7133  AUC=0.7607  Brier=0.2114  ECE=0.0936
+    Ep 008  Loss=0.1328  F1=0.7162  AUC=0.7603  Brier=0.2101  ECE=0.0878
+    Ep 010  Loss=0.1325  F1=0.7154  AUC=0.7612  Brier=0.2099  ECE=0.0894
+    Ep 012  Loss=0.1320  F1=0.7146  AUC=0.7607  Brier=0.2109  ECE=0.0954
+    Ep 014  Loss=0.1314  F1=0.7144  AUC=0.7607  Brier=0.2097  ECE=0.0903
+    Ep 016  Loss=0.1312  F1=0.7149  AUC=0.7606  Brier=0.2100  ECE=0.0888
+    Early stop at epoch 17
+    Threshold: 0.500
+
+  FOLD 2 RESULTS:
+    recall        : 0.8340  delta_base=+0.0054  delta_v5=+0.0023
+    precision     : 0.6289  delta_base=+0.0114  delta_v5=+0.0040
+    f1            : 0.7170  delta_base=+0.0097  delta_v5=+0.0038
+    auc           : 0.7742  delta_base=+0.0218  delta_v5=+0.0111
+    brier_score   : 0.2069
+    ece           : 0.1080
+    CM: TN=2539, FP=2461, FN=830, TP=4170
+
+====================================================================================================
+FOLD 3/7  --  Test: 2018
+====================================================================================================
+  Train:[2016, 2017, 2019, 2020, 2021]  Val:2022  Test:2018
+  [E4] Building stratum-homogeneous train subgraphs...
+  Building from 18,821,081 births...
+    Stratum 0: 15,023 births, 7,561 deaths (50.33%)
+    Stratum 1: 2,827 births, 2,255 deaths (79.77%)
+    Stratum 2: 32,150 births, 15,184 deaths (47.23%)
+    sigma=0.2706
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Val subgraphs...
+  Building from 3,696,363 births...
+    Stratum 0: 5,713 births, 2,845 deaths (49.80%)
+    Stratum 1: 1,123 births, 906 deaths (80.68%)
+    Stratum 2: 13,164 births, 6,249 deaths (47.47%)
+    sigma=0.3576
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Test subgraphs...
+  Building from 3,822,924 births...
+    Stratum 0: 6,209 births, 3,081 deaths (49.62%)
+    Stratum 1: 1,127 births, 885 deaths (78.53%)
+    Stratum 2: 12,664 births, 6,034 deaths (47.65%)
+    sigma=0.3613
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+    MoE-GNN params: 139,142  (3 experts x SAGEConv)
+  Training [E1+E2+E3] MoE-GNN...
+    Ep 001  Loss=0.1412  F1=0.7029  AUC=0.7426  Brier=0.2177  ECE=0.0948
+    Ep 002  Loss=0.1369  F1=0.7055  AUC=0.7456  Brier=0.2144  ECE=0.0857
+    Ep 004  Loss=0.1349  F1=0.7037  AUC=0.7494  Brier=0.2140  ECE=0.0936
+    Ep 006  Loss=0.1339  F1=0.7066  AUC=0.7488  Brier=0.2153  ECE=0.0913
+    Ep 008  Loss=0.1328  F1=0.7064  AUC=0.7535  Brier=0.2129  ECE=0.0913
+    Ep 010  Loss=0.1323  F1=0.7043  AUC=0.7522  Brier=0.2150  ECE=0.0983
+    Ep 012  Loss=0.1316  F1=0.7038  AUC=0.7521  Brier=0.2133  ECE=0.0916
+    Ep 014  Loss=0.1313  F1=0.7039  AUC=0.7508  Brier=0.2122  ECE=0.0865
+    Ep 016  Loss=0.1309  F1=0.7040  AUC=0.7509  Brier=0.2125  ECE=0.0860
+    Early stop at epoch 16
+    Threshold: 0.490
+
+  FOLD 3 RESULTS:
+    recall        : 0.8520  delta_base=+0.0234  delta_v5=+0.0203
+    precision     : 0.6237  delta_base=+0.0062  delta_v5=-0.0012
+    f1            : 0.7202  delta_base=+0.0129  delta_v5=+0.0070
+    auc           : 0.7709  delta_base=+0.0185  delta_v5=+0.0078
+    brier_score   : 0.2075
+    ece           : 0.0970
+    CM: TN=2430, FP=2570, FN=740, TP=4260
+
+====================================================================================================
+FOLD 4/7  --  Test: 2019
+====================================================================================================
+  Train:[2016, 2017, 2018, 2020, 2021]  Val:2022  Test:2019
+  [E4] Building stratum-homogeneous train subgraphs...
+  Building from 19,004,704 births...
+    Stratum 0: 15,217 births, 7,751 deaths (50.94%)
+    Stratum 1: 2,857 births, 2,307 deaths (80.75%)
+    Stratum 2: 31,926 births, 14,942 deaths (46.80%)
+    sigma=0.2699
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Val subgraphs...
+  Building from 3,696,363 births...
+    Stratum 0: 5,713 births, 2,845 deaths (49.80%)
+    Stratum 1: 1,123 births, 906 deaths (80.68%)
+    Stratum 2: 13,164 births, 6,249 deaths (47.47%)
+    sigma=0.3576
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Test subgraphs...
+  Building from 3,639,301 births...
+    Stratum 0: 5,970 births, 3,015 deaths (50.50%)
+    Stratum 1: 1,073 births, 876 deaths (81.64%)
+    Stratum 2: 12,957 births, 6,109 deaths (47.15%)
+    sigma=0.3530
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+    MoE-GNN params: 139,142  (3 experts x SAGEConv)
+  Training [E1+E2+E3] MoE-GNN...
+    Ep 001  Loss=0.1424  F1=0.7050  AUC=0.7476  Brier=0.2164  ECE=0.0966
+    Ep 002  Loss=0.1383  F1=0.7070  AUC=0.7489  Brier=0.2190  ECE=0.1041
+    Ep 004  Loss=0.1362  F1=0.7097  AUC=0.7524  Brier=0.2151  ECE=0.0999
+    Ep 006  Loss=0.1353  F1=0.7047  AUC=0.7497  Brier=0.2144  ECE=0.0951
+    Ep 008  Loss=0.1347  F1=0.7062  AUC=0.7511  Brier=0.2139  ECE=0.0950
+    Ep 010  Loss=0.1337  F1=0.7050  AUC=0.7512  Brier=0.2150  ECE=0.0981
+    Ep 012  Loss=0.1333  F1=0.7049  AUC=0.7508  Brier=0.2135  ECE=0.0924
+    Early stop at epoch 12
+    Threshold: 0.500
+
+  FOLD 4 RESULTS:
+    recall        : 0.8580  delta_base=+0.0294  delta_v5=+0.0263
+    precision     : 0.6188  delta_base=+0.0013  delta_v5=-0.0061
+    f1            : 0.7190  delta_base=+0.0117  delta_v5=+0.0058
+    auc           : 0.7694  delta_base=+0.0170  delta_v5=+0.0063
+    brier_score   : 0.2111
+    ece           : 0.1059
+    CM: TN=2357, FP=2643, FN=710, TP=4290
+
+====================================================================================================
+FOLD 5/7  --  Test: 2020
+====================================================================================================
+  Train:[2016, 2017, 2018, 2019, 2021]  Val:2022  Test:2020
+  [E4] Building stratum-homogeneous train subgraphs...
+  Building from 18,954,602 births...
+    Stratum 0: 15,318 births, 7,751 deaths (50.60%)
+    Stratum 1: 2,864 births, 2,307 deaths (80.55%)
+    Stratum 2: 31,818 births, 14,942 deaths (46.96%)
+    sigma=0.2674
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Val subgraphs...
+  Building from 3,696,363 births...
+    Stratum 0: 5,713 births, 2,845 deaths (49.80%)
+    Stratum 1: 1,123 births, 906 deaths (80.68%)
+    Stratum 2: 13,164 births, 6,249 deaths (47.47%)
+    sigma=0.3576
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Test subgraphs...
+  Building from 3,689,403 births...
+    Stratum 0: 5,824 births, 3,015 deaths (51.77%)
+    Stratum 1: 1,098 births, 876 deaths (79.78%)
+    Stratum 2: 13,078 births, 6,109 deaths (46.71%)
+    sigma=0.3513
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+    MoE-GNN params: 139,142  (3 experts x SAGEConv)
+  Training [E1+E2+E3] MoE-GNN...
+    Ep 001  Loss=0.1418  F1=0.7098  AUC=0.7532  Brier=0.2147  ECE=0.0884
+    Ep 002  Loss=0.1375  F1=0.7107  AUC=0.7538  Brier=0.2149  ECE=0.0977
+    Ep 004  Loss=0.1355  F1=0.7106  AUC=0.7584  Brier=0.2133  ECE=0.0992
+    Ep 006  Loss=0.1345  F1=0.7134  AUC=0.7624  Brier=0.2120  ECE=0.0979
+    Ep 008  Loss=0.1337  F1=0.7132  AUC=0.7636  Brier=0.2127  ECE=0.1004
+    Ep 010  Loss=0.1329  F1=0.7156  AUC=0.7667  Brier=0.2095  ECE=0.0916
+    Ep 012  Loss=0.1322  F1=0.7163  AUC=0.7665  Brier=0.2097  ECE=0.0952
+    Ep 014  Loss=0.1319  F1=0.7147  AUC=0.7659  Brier=0.2088  ECE=0.0909
+    Ep 016  Loss=0.1314  F1=0.7179  AUC=0.7652  Brier=0.2101  ECE=0.0956
+    Ep 018  Loss=0.1311  F1=0.7161  AUC=0.7662  Brier=0.2100  ECE=0.0959
+    Ep 020  Loss=0.1308  F1=0.7173  AUC=0.7647  Brier=0.2105  ECE=0.0936
+    Ep 022  Loss=0.1301  F1=0.7159  AUC=0.7669  Brier=0.2090  ECE=0.0928
+    Ep 024  Loss=0.1299  F1=0.7168  AUC=0.7659  Brier=0.2086  ECE=0.0870
+    Ep 026  Loss=0.1295  F1=0.7172  AUC=0.7656  Brier=0.2092  ECE=0.0893
+    Ep 028  Loss=0.1294  F1=0.7202  AUC=0.7678  Brier=0.2088  ECE=0.0925
+    Ep 030  Loss=0.1293  F1=0.7176  AUC=0.7664  Brier=0.2083  ECE=0.0888
+    Ep 032  Loss=0.1291  F1=0.7186  AUC=0.7667  Brier=0.2086  ECE=0.0888
+    Ep 034  Loss=0.1290  F1=0.7179  AUC=0.7663  Brier=0.2087  ECE=0.0894
+    Ep 036  Loss=0.1289  F1=0.7187  AUC=0.7665  Brier=0.2087  ECE=0.0915
+    Early stop at epoch 36
+    Threshold: 0.520
+
+  FOLD 5 RESULTS:
+    recall        : 0.7924  delta_base=-0.0362  delta_v5=-0.0393
+    precision     : 0.6492  delta_base=+0.0317  delta_v5=+0.0243
+    f1            : 0.7137  delta_base=+0.0064  delta_v5=+0.0005
+    auc           : 0.7645  delta_base=+0.0121  delta_v5=+0.0014
+    brier_score   : 0.2086
+    ece           : 0.0902
+    CM: TN=2859, FP=2141, FN=1038, TP=3962
+
+====================================================================================================
+FOLD 6/7  --  Test: 2021
+====================================================================================================
+  Train:[2016, 2017, 2018, 2019, 2020]  Val:2022  Test:2021
+  [E4] Building stratum-homogeneous train subgraphs...
+  Building from 18,953,743 births...
+    Stratum 0: 15,178 births, 7,611 deaths (50.14%)
+    Stratum 1: 2,797 births, 2,240 deaths (80.09%)
+    Stratum 2: 32,025 births, 15,149 deaths (47.30%)
+    sigma=0.2639
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Val subgraphs...
+  Building from 3,696,363 births...
+    Stratum 0: 5,713 births, 2,845 deaths (49.80%)
+    Stratum 1: 1,123 births, 906 deaths (80.68%)
+    Stratum 2: 13,164 births, 6,249 deaths (47.47%)
+    sigma=0.3576
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Test subgraphs...
+  Building from 3,690,262 births...
+    Stratum 0: 5,654 births, 2,845 deaths (50.32%)
+    Stratum 1: 1,128 births, 906 deaths (80.32%)
+    Stratum 2: 13,218 births, 6,249 deaths (47.28%)
+    sigma=0.3559
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+    MoE-GNN params: 139,142  (3 experts x SAGEConv)
+  Training [E1+E2+E3] MoE-GNN...
+    Ep 001  Loss=0.1414  F1=0.7083  AUC=0.7505  Brier=0.2180  ECE=0.1010
+    Ep 002  Loss=0.1365  F1=0.7085  AUC=0.7530  Brier=0.2174  ECE=0.1050
+    Ep 004  Loss=0.1343  F1=0.7086  AUC=0.7563  Brier=0.2142  ECE=0.0985
+    Ep 006  Loss=0.1333  F1=0.7073  AUC=0.7561  Brier=0.2158  ECE=0.1056
+    Ep 008  Loss=0.1326  F1=0.7038  AUC=0.7527  Brier=0.2138  ECE=0.0947
+    Ep 010  Loss=0.1315  F1=0.7015  AUC=0.7523  Brier=0.2130  ECE=0.0908
+    Ep 012  Loss=0.1310  F1=0.7019  AUC=0.7519  Brier=0.2126  ECE=0.0868
+    Early stop at epoch 12
+    Threshold: 0.520
+
+  FOLD 6 RESULTS:
+    recall        : 0.8282  delta_base=-0.0004  delta_v5=-0.0035
+    precision     : 0.6333  delta_base=+0.0158  delta_v5=+0.0084
+    f1            : 0.7177  delta_base=+0.0104  delta_v5=+0.0045
+    auc           : 0.7640  delta_base=+0.0116  delta_v5=+0.0009
+    brier_score   : 0.2123
+    ece           : 0.1065
+    CM: TN=2602, FP=2398, FN=859, TP=4141
+
+====================================================================================================
+FOLD 7/7  --  Test: 2022
+====================================================================================================
+  Train:[2016, 2017, 2018, 2019, 2020]  Val:2021  Test:2022
+  [E4] Building stratum-homogeneous train subgraphs...
+  Building from 18,953,743 births...
+    Stratum 0: 15,178 births, 7,611 deaths (50.14%)
+    Stratum 1: 2,797 births, 2,240 deaths (80.09%)
+    Stratum 2: 32,025 births, 15,149 deaths (47.30%)
+    sigma=0.2639
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Val subgraphs...
+  Building from 3,690,262 births...
+    Stratum 0: 5,654 births, 2,845 deaths (50.32%)
+    Stratum 1: 1,128 births, 906 deaths (80.32%)
+    Stratum 2: 13,218 births, 6,249 deaths (47.28%)
+    sigma=0.3559
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+  Test subgraphs...
+  Building from 3,696,363 births...
+    Stratum 0: 5,713 births, 2,845 deaths (49.80%)
+    Stratum 1: 1,123 births, 906 deaths (80.68%)
+    Stratum 2: 13,164 births, 6,249 deaths (47.47%)
+    sigma=0.3576
+    Building neighbor dict...
+    10000 subgraphs  |  ~640,000 node signals
+    MoE-GNN params: 139,142  (3 experts x SAGEConv)
+  Training [E1+E2+E3] MoE-GNN...
+    Ep 001  Loss=0.1414  F1=0.7120  AUC=0.7564  Brier=0.2129  ECE=0.0964
+    Ep 002  Loss=0.1367  F1=0.7091  AUC=0.7607  Brier=0.2140  ECE=0.1055
+    Ep 004  Loss=0.1345  F1=0.7111  AUC=0.7642  Brier=0.2107  ECE=0.1022
+    Ep 006  Loss=0.1335  F1=0.7111  AUC=0.7626  Brier=0.2107  ECE=0.0990
+    Ep 008  Loss=0.1327  F1=0.7113  AUC=0.7607  Brier=0.2097  ECE=0.0916
+    Ep 010  Loss=0.1322  F1=0.7129  AUC=0.7622  Brier=0.2121  ECE=0.1040
+    Ep 012  Loss=0.1311  F1=0.7111  AUC=0.7626  Brier=0.2096  ECE=0.0951
+    Ep 014  Loss=0.1305  F1=0.7104  AUC=0.7618  Brier=0.2088  ECE=0.0906
+    Early stop at epoch 15
+    Threshold: 0.490
+
+  FOLD 7 RESULTS:
+    recall        : 0.8532  delta_base=+0.0246  delta_v5=+0.0215
+    precision     : 0.6112  delta_base=-0.0063  delta_v5=-0.0137
+    f1            : 0.7122  delta_base=+0.0049  delta_v5=-0.0010
+    auc           : 0.7603  delta_base=+0.0079  delta_v5=-0.0028
+    brier_score   : 0.2119
+    ece           : 0.0925
+    CM: TN=2286, FP=2714, FN=734, TP=4266
+
+====================================================================================================
+FINAL -- MATHEMATICAL GNN v6 [MoE-GNN] FIXED
+====================================================================================================
+ fold  test_year  threshold  recall  precision       f1      auc  brier_score      ece
+    1       2016       0.50  0.7998   0.626704 0.702750 0.753635     0.209613 0.086732
+    2       2017       0.50  0.8340   0.628864 0.717049 0.774155     0.206873 0.107962
+    3       2018       0.49  0.8520   0.623719 0.720203 0.770894     0.207458 0.096954
+    4       2019       0.50  0.8580   0.618780 0.719014 0.769436     0.211075 0.105908
+    5       2020       0.52  0.7924   0.649189 0.713681 0.764521     0.208559 0.090230
+    6       2021       0.52  0.8282   0.633277 0.717740 0.763954     0.212347 0.106459
+    7       2022       0.49  0.8532   0.611175 0.712187 0.760308     0.211898 0.092475
+
+Mean +/- Std:
+  recall        : 0.8311 +/- 0.0263
+  precision     : 0.6274 +/- 0.0120
+  f1            : 0.7147 +/- 0.0060
+  auc           : 0.7653 +/- 0.0070
+  brier_score   : 0.2097 +/- 0.0022
+  ece           : 0.0981 +/- 0.0087
+
+Delta vs Baseline (GraphSAGE):
+  recall        : +0.0025  [~]
+  precision     : +0.0099  [UP]
+  f1            : +0.0074  [UP]
+  auc           : +0.0129  [UP]
+
+Delta vs v5 (best previous):
+  recall        : -0.0006  [~]
+  precision     : +0.0025  [~]
+  f1            : +0.0015  [~]
+  auc           : +0.0022  [~]
+
+Done -> results_gnn_math/gnn_math_loso_results_v6_moe.csv
+====================================================================================================
+==========================================
+Job finished at Mon Apr 27 07:53:37 PM IST 2026
+==========================================
